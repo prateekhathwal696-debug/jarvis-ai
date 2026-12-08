@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI Console</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+    padding: 1rem; background: radial-gradient(ellipse at top, #17344c, #081119 70%);
+    color: #e5f5ff; font: 1rem/1.6 system-ui, sans-serif; }
+  main { width: min(100%, 46rem); background: #0a1722; border: 1px solid #30516a;
+    border-radius: 1rem; padding: clamp(1rem, 4vw, 2rem); }
+  h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -0.05em; }
+  #output { margin: 1rem 0; height: 15rem; overflow: auto; white-space: pre-wrap;
+    overflow-wrap: anywhere; background: #050e16; padding: 1rem; border-radius: .5rem;
+    font: .95rem/1.65 ui-monospace, monospace; color: #a7e6ed; }
+  form { display: flex; flex-wrap: wrap; gap: .5rem; }
+  label { width: 100%; }
+  input, button { font: inherit; border-radius: .4rem; padding: .6rem .8rem; }
+  input { flex: 1; min-width: 0; color: inherit; background: #102335; border: 1px solid #42647e; }
+  button { border: 0; background: #a7e6ed; color: #081119; font-weight: 700; cursor: pointer; }
+</style>
+<main>
+  <h1>JARVIS AI</h1>
+  <div id="output" role="log" aria-label="Console output" tabindex="0"></div>
+  <form>
+    <label for="command">Command</label>
+    <input id="command" placeholder="Try help" autocomplete="off" spellcheck="false" required>
+    <button>Run</button>
+  </form>
+</main>
+<script>
+  const output = document.querySelector('#output');
+  const input = document.querySelector('#command');
+  const notes = [];
+
+  function print(message) {
+    const line = document.createElement('div');
+    line.textContent = message;
+    output.append(line);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  print('Console ready. Type help to see the available commands.');
+
+  document.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    const entry = input.value.trim();
+    if (!entry) return;
+
+    const command = entry.split(/\s+/, 1)[0].toLowerCase();
+    const argument = entry.slice(command.length).trim();
+    input.value = '';
+    input.focus();
+    print('> ' + entry);
+
+    switch (command) {
+      case 'help':
+        print('help · time · date · note <text> · notes · clear');
+        break;
+      case 'time':
+        print(new Date().toLocaleTimeString());
+        break;
+      case 'date':
+        print(new Date().toLocaleDateString(undefined, { dateStyle: 'full' }));
+        break;
+      case 'note':
+        if (argument) {
+          notes.push(argument);
+          print('Note saved for this session.');
+        } else {
+          print('Usage: note <text>');
+        }
+        break;
+      case 'notes':
+        print(notes.map((note, index) => (index + 1) + '. ' + note).join('\n') || 'No notes yet.');
+        break;
+      case 'clear':
+        output.replaceChildren();
+        break;
+      default:
+        print('Unknown command. Type help to see the available commands.');
+    }
+  });
+</script>
+</html>
